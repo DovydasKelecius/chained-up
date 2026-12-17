@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RangeShelf · Security training packs</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 9 16 2l14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>
+        RangeShelf
+      </div>
+      <nav aria-label="Packs">
+        <button id="catalog" aria-pressed="true">Catalog</button>
+        <button id="mine" aria-pressed="false">My packs</button>
+      </nav>
+      <span id="network">Local Ganache</span>
+      <button id="connect" class="primary">Connect wallet</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="account" hidden></div>
+    <div class="heading">
+      <div><h1>Training packs</h1><p id="intro">Explore cybersecurity labs, quizzes and checklists. Prices use test ETH.</p></div>
+      <button id="create" class="primary" hidden>+ New pack</button>
+    </div>
+    <div class="tools">
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="Search packs" placeholder="Search packs" id="search">
+      </label>
+      <select id="filter" aria-label="Filter by type"><option value="">All types</option></select>
+      <span id="count"></span>
+      <button id="refresh" aria-label="Refresh catalog" title="Refresh catalog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg>
+      </button>
+    </div>
+    <p id="notice" role="status"></p>
+    <div id="grid"></div>
+    <p id="empty">Loading packs…</p>
+  </main>
+  <dialog aria-labelledby="title">
+    <div class="row"><h2 id="title"></h2><button id="close" aria-label="Close">×</button></div>
+    <div id="detail"></div>
+    <form hidden>
+      <fieldset id="metadata">
+        <label>Name<input name="packName" required maxlength="80"></label>
+        <div class="row">
+          <label>Type<select name="kind"></select></label>
+          <label>Difficulty<select name="level"></select></label>
+        </div>
+        <label>Public summary<textarea name="summary" required maxlength="320" rows="3"></textarea></label>
+        <small>All fields are public and remain in blockchain history.</small>
+      </fieldset>
+      <label id="priceLabel">Price in test ETH<input name="price" inputmode="decimal" placeholder="0.025" required></label>
+      <button class="primary" id="submit"></button>
+    </form>
+    <p id="feedback" role="status"></p>
+  </dialog>
+</body>
+</html>

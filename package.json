@@ -1,0 +1,18 @@
+{
+  "name": "rangeshelf",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "chain": "node chain.js",
+    "deploy": "truffle migrate --network development",
+    "start": "node server.js",
+    "test": "truffle test --network test",
+    "fund": "node fund.js"
+  },
+  "dependencies": {
+    "ethers": "6.15.0",
+    "ganache": "7.9.1",
+    "solc": "0.8.24",
+    "truffle": "5.11.5"
+  }
+}
