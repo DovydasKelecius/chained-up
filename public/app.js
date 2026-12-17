@@ -106,18 +106,34 @@ function blockRow(block) {
   const details = element("div", "", "block-details");
   details.hidden = true;
   button.onclick = () => { details.hidden = !details.hidden; };
-  details.append(element("p", "Parent block " + block.parentHash));
+  const blockInfo = element("dl", "", "block-info");
+  addField(blockInfo, "Block hash", block.hash);
+  addField(blockInfo, "Parent block hash", block.parentHash);
+  addField(blockInfo, "Timestamp", new Date(block.timestamp * 1000).toLocaleString());
+  details.append(blockInfo);
   for (const tx of block.transactions) {
     const item = element("div", "", "block-tx");
-    item.append(element("strong", "Transaction · nonce " + tx.nonce),
-      element("code", tx.hash),
-      element("span", "From " + tx.from),
-      element("span", "To " + (tx.to || "Contract deployment")),
-      element("span", "Value " + formatEther(tx.value) + " ETH"));
+    const txInfo = element("dl", "", "block-info");
+    item.append(element("h3", "Transaction"), txInfo);
+    addField(txInfo, "Transaction hash", tx.hash);
+    addField(txInfo, "Status", tx.status);
+    addField(txInfo, "Nonce", String(tx.nonce));
+    addField(txInfo, "From", tx.from);
+    addField(txInfo, "To", tx.to || "Contract creation");
+    addField(txInfo, "Input function selector", tx.input);
+    addField(txInfo, "Transferred value", formatEther(tx.valueWei) + " ETH · " + tx.valueWei + " wei");
+    addField(txInfo, "Gas limit", tx.gasLimit + " units");
+    addField(txInfo, "Gas used", tx.gasUsed + " units");
+    addField(txInfo, "Gas price", formatEther(tx.gasPriceWei) + " ETH per gas · " + tx.gasPriceWei + " wei per gas");
+    addField(txInfo, "Transaction fee", formatEther(tx.feeWei) + " ETH · " + tx.feeWei + " wei");
     details.append(item);
   }
   section.append(button, details);
   return section;
+}
+
+function addField(list, label, value) {
+  list.append(element("dt", label), element("dd", value));
 }
 
 async function loadBlocks() {

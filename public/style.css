@@ -82,9 +82,11 @@ p, small, dt, .meta { color: var(--muted) }
 .block-summary span { color: var(--muted); font-weight: 400; font-size: 13px }
 .block-summary code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted) }
 .block-details { padding: 0 0 20px 16px; overflow-wrap: anywhere }
-.block-details > p { margin: 4px 0 12px; font-size: 13px }
-.block-tx { display: grid; gap: 5px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 13px }
-.block-tx code, .block-tx span { overflow-wrap: anywhere; color: var(--muted) }
+.block-info { margin: 12px 0; display: grid; grid-template-columns: minmax(140px, 190px) minmax(0,1fr); gap: 6px 16px; font-size: 13px }
+.block-info dt { color: var(--muted) }
+.block-info dd { margin: 0; text-align: left; overflow-wrap: anywhere; font-family: "Cascadia Code", Consolas, monospace; font-size: 12px }
+.block-tx { padding: 16px 0; border-top: 1px solid var(--line) }
+.block-tx h3 { font-size: 15px; font-weight: 600 }
 [role=status]:not(:empty) { margin-top: 20px; color: var(--accent); overflow-wrap: anywhere }
 .error, [role=status].error:not(:empty), #network.error { color: #ffae99 }
 dialog {
@@ -117,6 +119,8 @@ textarea { height: auto; resize: vertical }
   .block-summary { grid-template-columns: 1fr auto; gap: 4px 12px }
   .block-summary code { grid-column: 1 / -1 }
   .block-details { padding-left: 0 }
+  .block-info { grid-template-columns: 1fr; gap: 2px }
+  .block-info dd { margin-bottom: 8px }
   #wallet { order: 2; text-align: left; width: 100%; padding: 0 }
   #account { font-size: 12px }
   .heading { margin: 28px 0 20px }

@@ -40,15 +40,28 @@ http.createServer(async (req, res) => {
       const height = await provider.getBlockNumber();
       const blocks = await Promise.all(Array.from({ length: Math.min(height + 1, 20) }, (_, i) =>
         provider.getBlock(height - i, true)));
-      const result = blocks.filter(Boolean).map(block => ({
+      const result = await Promise.all(blocks.filter(Boolean).map(async block => ({
         number: block.number,
         hash: block.hash,
         parentHash: block.parentHash,
         timestamp: block.timestamp,
-        transactions: block.prefetchedTransactions.map(tx => ({
-          hash: tx.hash, from: tx.from, to: tx.to, value: tx.value.toString(), nonce: tx.nonce
+        transactions: await Promise.all(block.prefetchedTransactions.map(async tx => {
+          const receipt = await provider.getTransactionReceipt(tx.hash);
+          return {
+            hash: tx.hash,
+            from: tx.from,
+            to: tx.to,
+            valueWei: tx.value.toString(),
+            nonce: tx.nonce,
+            gasLimit: tx.gasLimit.toString(),
+            gasPriceWei: (receipt?.gasPrice ?? tx.gasPrice ?? 0n).toString(),
+            gasUsed: (receipt?.gasUsed ?? 0n).toString(),
+            feeWei: ((receipt?.gasUsed ?? 0n) * (receipt?.gasPrice ?? tx.gasPrice ?? 0n)).toString(),
+            status: receipt?.status === 1 ? "Success" : receipt?.status === 0 ? "Failed" : "Pending",
+            input: tx.data.slice(0, 10)
+          };
         }))
-      }));
+      })));
       res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(result));
       return;
     }
