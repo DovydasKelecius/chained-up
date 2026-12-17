@@ -17,7 +17,7 @@ header { border-bottom: 1px solid var(--line) }
 .bar, nav, .brand, .heading, .tools, .row, .search, .meta, .foot, .actions {
   display: flex; align-items: center; gap: 12px;
 }
-.bar { min-height: 76px; gap: 20px }
+.bar { min-height: 72px; gap: 20px }
 .brand { font-size: 21px; font-weight: 600; letter-spacing: -.6px; gap: 8px }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
 .brand svg { width: 32px; height: 32px; color: var(--accent); stroke-width: 2.4 }
@@ -38,9 +38,15 @@ nav button {
   border: 0; border-bottom: 2px solid transparent; border-radius: 0;
 }
 nav button[aria-pressed=true] { border-color: var(--accent); color: var(--accent) }
-#network, #count { font-size: 14px; color: var(--muted); margin-left: auto }
-#network::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 8px }
-#account { font: 13px/1.6 monospace; color: var(--muted); margin-top: 16px; overflow-wrap: anywhere; text-align: right }
+#wallet, #connect, #count { margin-left: auto }
+#wallet { min-width: 0; text-align: right; padding: 8px 0 }
+#wallet:not([hidden]) + #connect { margin-left: 0 }
+#network, #count { font-size: 14px; color: var(--muted) }
+#account { display: block; overflow-wrap: anywhere }
+#notice details { color: var(--muted); font-size: 14px; margin-top: 4px }
+#notice summary { cursor: pointer; width: fit-content }
+#notice dl { margin: 12px 0; gap: 4px 16px }
+#notice dd { text-align: left; color: #eef4fa; font: 13px/1.6 monospace }
 .heading, .row, .foot { justify-content: space-between }
 .heading { margin: 48px 0 28px }
 h1 { font-size: clamp(30px,4vw,40px); line-height: 1.2; letter-spacing: -1.2px; font-weight: 600; margin-bottom: 8px }
@@ -63,7 +69,7 @@ p, small, dt, .meta { color: var(--muted) }
 .name { font-size: 21px; letter-spacing: -.4px; font-weight: 600; overflow-wrap: anywhere }
 .summary { color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; margin-bottom: 8px }
 .foot { border-top: 1px solid var(--line); margin-top: auto; padding-top: 16px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
-.foot svg { flex-shrink: 0; color: var(--accent) }
+.foot svg { flex-shrink: 0; color: var(--muted) }
 #empty { text-align: center; padding: 40px 0 }
 [role=status]:not(:empty) { margin-top: 20px; color: var(--accent); overflow-wrap: anywhere }
 .error, [role=status].error:not(:empty), #network.error { color: #ffae99 }
@@ -93,9 +99,9 @@ textarea { height: auto; resize: vertical }
 @media (max-width: 740px) {
   .bar, .tools, .heading { flex-wrap: wrap }
   .bar { padding-top: 12px; justify-content: space-between }
-  nav { order: 3; height: 48px }
-  #network { order: 4; font-size: 12px }
-  .bar::after { content: ""; width: 100%; order: 2 }
+  nav { order: 3; height: 48px; width: 100% }
+  #wallet { order: 2; text-align: left; width: 100%; padding: 0 }
+  #account { font-size: 12px }
   .heading { margin: 28px 0 20px }
   .tools { gap: 8px }
   .search { width: 100% }
@@ -104,6 +110,8 @@ textarea { height: auto; resize: vertical }
   #connect, nav button { padding: 0 8px }
 }
 @media (max-width: 600px) {
+  #notice dl { grid-template-columns: 1fr; gap: 0 }
+  #notice dd { margin-bottom: 8px; font-size: 12px }
   #grid { grid-template-columns: minmax(0,1fr) }
   dialog { padding: 16px }
 }

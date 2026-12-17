@@ -34,13 +34,15 @@ Use the same localhost URLs through the tunnel. Keep both ports on loopback. Gan
 
 ## Defense walkthrough
 
+Use the [six-minute presentation guide](DEFENSE.md) for a rehearsal script, grading checklist and questions to practice.
+
 | Step | Action | What to point out |
 | --- | --- | --- |
 | 1 | Browse as a guest. Search for Inbox and open it. | Six initial listings. Details include ID, description, type, difficulty, owner, status and price. Guests have read access. |
 | 2 | Clear search, connect Seller and create a lab named Shift review at 0.01 ETH. | Approve the transaction. My packs shows the new ID. Creation costs gas only. |
 | 3 | Edit the summary, then use Change price to set 0.025 ETH. Reload and reopen the same ID. | The owner signed two writes. The revised price survives a reload. Record the seller balance now. |
 | 4 | Select Buyer in MetaMask, verify the address and find Shift review in Catalog. | Buyer sees Buy instead of edit controls. The exact amount is 0.025 ETH plus separate gas. |
-| 5 | Buy and wait for confirmation. Open My packs and the same ID. | The receipt hash appears, Buyer owns it and its status is Held. Seller receives 0.025 ETH and no longer owns it. Check Seller's balance before making more transactions. |
+| 5 | Buy and expand **Transaction in block …** before switching accounts. Open the same ID in My packs. | Show the sale price, seller, buyer, separate gas fee and transaction hash. Buyer owns the Held pack. Check Seller's balance before making more transactions. |
 | 6 | Switch back to Buyer. Choose List for sale and set a price. Then deactivate and confirm. | The archived ID remains under My packs. It disappears from Catalog and cannot be purchased or edited. |
 | 7 | Run the tests below. | Demonstrate that bypassing the interface cannot override ownership or pay the old price. |
 

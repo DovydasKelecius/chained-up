@@ -13,7 +13,6 @@ export function artwork(index) {
     <defs><pattern id="dots${index}" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#33434c" stroke="none"/></pattern></defs>
     <rect width="360" height="124" fill="url(#dots${index})" stroke="none"/>
     <g transform="translate(180 62)" stroke-width="1.8">
-      <path d="M-160-34v-8h8m304 0h8v8m0 68v8h-8m-304 0h-8v-8M-130 0h65m130 0h65" stroke="#435953"/>
       ${drawings[index % drawings.length]}
     </g></svg>`;
 }

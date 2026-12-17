@@ -49,7 +49,8 @@ function card(pack) {
     element("span", "#" + pack.id.padStart(3, "0")));
   const foot = element("span", "", "foot");
   foot.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
-  foot.prepend(pack.status === "0" ? (owns(pack) ? "Yours · " : "") + price(pack) : states[pack.status]);
+  foot.prepend(pack.status === "0" ? price(pack) : states[pack.status]);
+  if (!mine && owns(pack)) foot.lastChild.replaceWith(element("span", "Your listing"));
   body.append(meta, element("span", pack.name, "name"), element("span", pack.summary, "summary"), foot);
   button.append(body);
   button.onclick = () => showPack(pack);
@@ -58,11 +59,11 @@ function card(pack) {
 
 function render() {
   const wrong = account && !connected();
-  $("#account").hidden = !account;
+  $("#wallet").hidden = !account;
   $("#account").textContent = account;
-  $("#network").textContent = wrong ? "Wrong network" : account ? "Ganache · 1337" : "Local Ganache";
+  $("#network").textContent = wrong ? "Wrong network. Select Ganache (1337)" : "Ganache (1337)";
   $("#network").classList.toggle("error", !!wrong);
-  $("#connect").textContent = wrong ? "Switch network" : account ? "Wallet connected" : "Connect wallet";
+  $("#connect").textContent = wrong ? "Switch network" : "Connect wallet";
   $("#connect").hidden = !!connected();
   $("#create").hidden = !connected();
   $("#mine").setAttribute("aria-pressed", mine);
@@ -213,6 +214,26 @@ function edit(pack, pricing = false) {
   };
 }
 
+function showReceipt(receipt) {
+  const details = element("details", "");
+  details.append(element("summary", "Transaction in block " + receipt.blockNumber));
+  const rows = element("dl", "");
+  function row(label, value) {
+    rows.append(element("dt", label), element("dd", value));
+  }
+  const sale = receipt.logs.find(log => log.eventName === "Purchased");
+  if (sale) {
+    const { id, seller, buyer, priceWei } = sale.args;
+    row("Pack #" + id, "Sold for " + formatEther(priceWei) + " ETH");
+    row("Seller", seller);
+    row("Buyer", buyer);
+  }
+  row("Gas fee", formatEther(receipt.fee) + " ETH");
+  row("Hash", receipt.hash);
+  details.append(rows);
+  $("#notice").append(details);
+}
+
 async function transact(method, args, success) {
   if (busy || !connected()) return;
   busy = true;
@@ -226,11 +247,12 @@ async function transact(method, args, success) {
     }
     const market = new Contract(deployment.address, deployment.abi, signer);
     const tx = await market[method](...args);
-    message("Waiting for confirmation… " + tx.hash);
-    await tx.wait();
+    message("Waiting for confirmation…");
+    const receipt = await tx.wait();
     dialog.close();
     if (method === "buyPack" || method === "createPack") view(true);
-    message(success + " · Transaction " + tx.hash);
+    message(success);
+    showReceipt(receipt);
     try { await load(); } catch { message(success + ". Refresh to load the updated catalog.", true); }
   } catch (error) {
     message(error.code === "ACTION_REJECTED" ? "Transaction cancelled." :

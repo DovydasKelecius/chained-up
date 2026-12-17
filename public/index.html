@@ -19,15 +19,17 @@
         <button id="catalog" aria-pressed="true">Catalog</button>
         <button id="mine" aria-pressed="false">My packs</button>
       </nav>
-      <span id="network">Local Ganache</span>
+      <div id="wallet" hidden>
+        <span id="network"></span>
+        <code id="account"></code>
+      </div>
       <button id="connect" class="primary">Connect wallet</button>
     </div>
   </header>
   <main class="wrap">
-    <div id="account" hidden></div>
     <div class="heading">
       <div><h1>Training packs</h1><p id="intro">Explore cybersecurity labs, quizzes and checklists. Prices use test ETH.</p></div>
-      <button id="create" class="primary" hidden>+ New pack</button>
+      <button id="create" class="primary" hidden>New pack</button>
     </div>
     <div class="tools">
       <label class="search">
@@ -40,7 +42,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg>
       </button>
     </div>
-    <p id="notice" role="status"></p>
+    <div id="notice" role="status"></div>
     <div id="grid"></div>
     <p id="empty">Loading packs…</p>
   </main>
