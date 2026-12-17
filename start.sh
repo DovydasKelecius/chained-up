@@ -18,3 +18,7 @@ Use two disposable MetaMask accounts. For each public address, run
   docker compose exec web node fund.js 0xYOUR_ADDRESS
 Only local test ETH. Never enter wallet secrets in the app or terminal.
 HELP
+if [ -n "${RANGESHELF_BIND_IP:-}" ]; then
+  echo "VPN access: http://${RANGESHELF_BIND_IP}:3000"
+  echo "MetaMask RPC: http://${RANGESHELF_BIND_IP}:8545"
+fi

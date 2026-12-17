@@ -8,7 +8,7 @@ services:
     volumes:
       - ledger:/app/build
     ports:
-      - "127.0.0.1:8545:8545"
+      - "${RANGESHELF_BIND_IP:-127.0.0.1}:8545:8545"
     healthcheck:
       test: ["CMD", "node", "-e", "require('./rpc').ready()"]
       interval: 2s
@@ -19,6 +19,7 @@ services:
     environment:
       RPC_HOST: chain
       WEB_HOST: 0.0.0.0
+      PUBLIC_RPC_URL: ${PUBLIC_RPC_URL:-http://127.0.0.1:8545}
     depends_on:
       chain:
         condition: service_healthy
@@ -26,7 +27,7 @@ services:
       - deployment:/app/build
     command: ["sh", "-ec", "if [ ! -f build/market.json ]; then npm run deploy; fi; exec node server.js"]
     ports:
-      - "127.0.0.1:3000:3000"
+      - "${RANGESHELF_BIND_IP:-127.0.0.1}:3000:3000"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1))"]
       interval: 3s
