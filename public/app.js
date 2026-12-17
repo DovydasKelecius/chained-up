@@ -15,7 +15,7 @@ const states = ["Listed", "Held", "Archived"];
 const dialog = $("dialog");
 const form = $("form");
 const fields = form.elements;
-let packs = [], account = "", network = "", mine = false, busy = false, deployment;
+let packs = [], blocks = [], account = "", network = "", mine = false, showBlocks = false, busy = false, deployment, rpcUrl;
 
 types.forEach((type, i) => {
   $("#filter").add(new Option(type, i));
@@ -66,9 +66,23 @@ function render() {
   $("#connect").textContent = wrong ? "Switch network" : "Connect wallet";
   $("#connect").hidden = !!connected();
   $("#create").hidden = !connected();
-  $("#mine").setAttribute("aria-pressed", mine);
-  $("#catalog").setAttribute("aria-pressed", !mine);
-  $("h1").textContent = mine ? "My packs" : "Training packs";
+  $("#mine").setAttribute("aria-pressed", mine && !showBlocks);
+  $("#catalog").setAttribute("aria-pressed", !mine && !showBlocks);
+  $("#blocks").setAttribute("aria-pressed", showBlocks);
+  $("h1").textContent = showBlocks ? "Blockchain blocks" : mine ? "My packs" : "Training packs";
+  $("#blockPanel").hidden = !showBlocks;
+  $(".tools").hidden = showBlocks;
+  $("#grid").hidden = showBlocks;
+  $("#empty").hidden = showBlocks || packs.length > 0;
+  $("#create").hidden = showBlocks || !connected();
+  if (showBlocks) {
+    $("#intro").textContent = "Recent Ganache blocks and their confirmed transactions.";
+    $("#blockEmpty").hidden = blocks.length > 0;
+    $("#blockList").replaceChildren(...blocks.map(blockRow));
+    return;
+  }
+  $("#intro").textContent = mine ? "Your listed, held and archived packs. Purchased packs stay off sale until you list them."
+    : "Explore cybersecurity labs, quizzes and checklists. Prices use test ETH.";
   $("#intro").textContent = mine ? "Your listed, held and archived packs. Purchased packs stay off sale until you list them."
     : "Explore cybersecurity labs, quizzes and checklists. Prices use test ETH.";
   const query = $("#search").value.toLowerCase().trim();
@@ -82,6 +96,37 @@ function render() {
     : mine ? "You don’t own any packs yet. Create one or buy one from the catalog." : "No packs are for sale.";
 }
 
+function blockRow(block) {
+  const section = element("article", "", "block-row");
+  const button = element("button", "", "block-summary");
+  button.append(element("strong", "Block " + block.number),
+    element("span", new Date(block.timestamp * 1000).toLocaleString()),
+    element("span", block.transactions.length + (block.transactions.length === 1 ? " transaction" : " transactions")),
+    element("code", block.hash));
+  const details = element("div", "", "block-details");
+  details.hidden = true;
+  button.onclick = () => { details.hidden = !details.hidden; };
+  details.append(element("p", "Parent block " + block.parentHash));
+  for (const tx of block.transactions) {
+    const item = element("div", "", "block-tx");
+    item.append(element("strong", "Transaction · nonce " + tx.nonce),
+      element("code", tx.hash),
+      element("span", "From " + tx.from),
+      element("span", "To " + (tx.to || "Contract deployment")),
+      element("span", "Value " + formatEther(tx.value) + " ETH"));
+    details.append(item);
+  }
+  section.append(button, details);
+  return section;
+}
+
+async function loadBlocks() {
+  const response = await fetch("/blocks");
+  if (!response.ok) throw Error("Could not load Ganache blocks.");
+  blocks = await response.json();
+  render();
+}
+
 async function load() {
   const response = await fetch("/packs");
   if (!response.ok) throw Error("Market unavailable. Check Ganache and refresh.");
@@ -91,8 +136,16 @@ async function load() {
 
 function view(personal) {
   mine = personal;
+  showBlocks = false;
   $("#filter").value = $("#search").value = "";
   render();
+}
+
+async function viewBlocks() {
+  showBlocks = true;
+  render();
+  try { await loadBlocks(); }
+  catch (error) { message(error.message, true); }
 }
 
 async function refresh() {
@@ -126,7 +179,7 @@ async function connect() {
       } catch (error) {
         if (error.code !== 4902) throw error;
         await wallet.request({ method: "wallet_addEthereumChain", params: [{
-          chainId: "0x539", chainName: "RangeShelf", rpcUrls: ["http://127.0.0.1:8545"],
+          chainId: "0x539", chainName: "RangeShelf", rpcUrls: [rpcUrl],
           nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }
         }] });
       }
@@ -267,6 +320,7 @@ async function transact(method, args, success) {
 $("#connect").onclick = connect;
 $("#mine").onclick = async () => { if (!account) await connect(); if (account) view(true); };
 $("#catalog").onclick = () => view(false);
+$("#blocks").onclick = viewBlocks;
 $("#search").oninput = $("#filter").onchange = render;
 $("#refresh").onclick = refresh;
 $("#create").onclick = () => edit();
@@ -274,6 +328,7 @@ $("#close").onclick = () => dialog.close();
 dialog.oncancel = event => { if (busy) event.preventDefault(); };
 
 try {
+  ({ rpcUrl } = await (await fetch("/config.json")).json());
   deployment = await (await fetch("/market.json")).json();
   await refresh();
 } catch {

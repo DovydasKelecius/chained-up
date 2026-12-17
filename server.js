@@ -35,6 +35,28 @@ http.createServer(async (req, res) => {
           (_, value) => typeof value === "bigint" ? value.toString() : value));
       return;
     }
+    if (req.url === "/blocks") {
+      await ready();
+      const height = await provider.getBlockNumber();
+      const blocks = await Promise.all(Array.from({ length: Math.min(height + 1, 20) }, (_, i) =>
+        provider.getBlock(height - i, true)));
+      const result = blocks.filter(Boolean).map(block => ({
+        number: block.number,
+        hash: block.hash,
+        parentHash: block.parentHash,
+        timestamp: block.timestamp,
+        transactions: block.prefetchedTransactions.map(tx => ({
+          hash: tx.hash, from: tx.from, to: tx.to, value: tx.value.toString(), nonce: tx.nonce
+        }))
+      }));
+      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(result));
+      return;
+    }
+    if (req.url === "/config.json") {
+      res.writeHead(200, { "Content-Type": "application/json" })
+        .end(JSON.stringify({ rpcUrl: process.env.PUBLIC_RPC_URL || "http://127.0.0.1:8545" }));
+      return;
+    }
     res.writeHead(404).end();
   } catch (error) {
     console.error(error.shortMessage || error.message);

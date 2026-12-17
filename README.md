@@ -12,7 +12,31 @@ Use a recent Docker Engine with Docker Compose v2 or newer supporting `up --wait
 
 Open [RangeShelf](http://127.0.0.1:3000). The [health endpoint](http://127.0.0.1:3000/health) returns the deployed address and record count. Expect six records on first boot. The script waits for both services. The web service runs Truffle on first boot and reuses the saved deployment on later starts.
 
-For a remote VM, keep the following command running **on the computer with the browser**. Replace `student@vm` with the SSH destination.
+### Connect from another device on the school VPN
+
+Find the VM's VPN interface address with `ip -brief address` or `hostname -I`, and use that VPN-only address below as `VPN_IP`.
+
+Set `RANGESHELF_BIND_IP` to that address in the shell that launches RangeShelf, then recreate the published ports:
+
+```sh
+export RANGESHELF_BIND_IP=VPN_IP
+docker compose up --build -d --force-recreate --wait
+```
+
+Set `PUBLIC_RPC_URL` to the public IP and OpenNebula's externally forwarded port that maps to VM port 8545. For example, when the public RPC port is 8545:
+
+```sh
+export PUBLIC_RPC_URL=http://193.219.91.103:8545
+docker compose up -d --force-recreate --wait
+```
+
+The app reads this URL from `/config.json` when it asks MetaMask to add RangeShelf. If MetaMask already saved `RangeShelf` with `127.0.0.1:8545`, edit that network's RPC URL or remove and add it again. The browser's network must be able to reach the configured RPC URL.
+
+Open `http://VPN_IP:3000`. Use the configured `PUBLIC_RPC_URL` for MetaMask, chain ID `1337`, currency `ETH`. Allow TCP ports through the VM and OpenNebula firewalls only from the intended client networks.
+
+When done, restore loopback-only ports with `unset RANGESHELF_BIND_IP; docker compose up -d --force-recreate --wait`.
+
+For SSH access instead, keep the following command running **on the computer with the browser**. Replace `student@vm` with the SSH destination.
 
 ```sh
 ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:3000:127.0.0.1:3000 -L 127.0.0.1:8545:127.0.0.1:8545 student@vm
@@ -47,6 +71,8 @@ Use the [six-minute presentation guide](DEFENSE.md) for a rehearsal script, grad
 | 7 | Run the tests below. | Demonstrate that bypassing the interface cannot override ownership or pay the old price. |
 
 ## How it works
+
+The **Blocks** tab reads the latest 20 blocks directly from Ganache. Select a block to see its parent hash, transactions, sender and recipient addresses, ETH value, and nonce. A block records confirmed transactions. Merely connecting a wallet does not add a transaction to the chain.
 
 ```mermaid
 flowchart LR

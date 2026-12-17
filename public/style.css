@@ -71,6 +71,20 @@ p, small, dt, .meta { color: var(--muted) }
 .foot { border-top: 1px solid var(--line); margin-top: auto; padding-top: 16px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 .foot svg { flex-shrink: 0; color: var(--muted) }
 #empty { text-align: center; padding: 40px 0 }
+#blockPanel > p { margin: 20px 0; max-width: 720px }
+#blockList { border-top: 1px solid var(--line) }
+.block-row { border-bottom: 1px solid var(--line) }
+.block-summary {
+  width: 100%; height: auto; min-height: 56px; padding: 12px 0; border: 0;
+  border-radius: 0; background: transparent; display: grid;
+  grid-template-columns: 90px 180px 130px minmax(0,1fr); gap: 16px; text-align: left; align-items: center;
+}
+.block-summary span { color: var(--muted); font-weight: 400; font-size: 13px }
+.block-summary code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted) }
+.block-details { padding: 0 0 20px 16px; overflow-wrap: anywhere }
+.block-details > p { margin: 4px 0 12px; font-size: 13px }
+.block-tx { display: grid; gap: 5px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 13px }
+.block-tx code, .block-tx span { overflow-wrap: anywhere; color: var(--muted) }
 [role=status]:not(:empty) { margin-top: 20px; color: var(--accent); overflow-wrap: anywhere }
 .error, [role=status].error:not(:empty), #network.error { color: #ffae99 }
 dialog {
@@ -100,6 +114,9 @@ textarea { height: auto; resize: vertical }
   .bar, .tools, .heading { flex-wrap: wrap }
   .bar { padding-top: 12px; justify-content: space-between }
   nav { order: 3; height: 48px; width: 100% }
+  .block-summary { grid-template-columns: 1fr auto; gap: 4px 12px }
+  .block-summary code { grid-column: 1 / -1 }
+  .block-details { padding-left: 0 }
   #wallet { order: 2; text-align: left; width: 100%; padding: 0 }
   #account { font-size: 12px }
   .heading { margin: 28px 0 20px }

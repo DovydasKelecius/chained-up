@@ -15,9 +15,10 @@
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 9 16 2l14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>
         RangeShelf
       </div>
-      <nav aria-label="Packs">
+      <nav aria-label="Main">
         <button id="catalog" aria-pressed="true">Catalog</button>
         <button id="mine" aria-pressed="false">My packs</button>
+        <button id="blocks" aria-pressed="false">Blocks</button>
       </nav>
       <div id="wallet" hidden>
         <span id="network"></span>
@@ -43,6 +44,11 @@
       </button>
     </div>
     <div id="notice" role="status"></div>
+    <section id="blockPanel" hidden aria-label="Recent blockchain blocks">
+      <p>Each block records confirmed transactions in Ganache. Select a block to inspect its transactions.</p>
+      <div id="blockList"></div>
+      <p id="blockEmpty" hidden>No blocks found.</p>
+    </section>
     <div id="grid"></div>
     <p id="empty">Loading packs…</p>
   </main>
